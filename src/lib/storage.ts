@@ -10,20 +10,30 @@ import {
   type Review,
   type Tag,
 } from '../types';
+import { customTagFromLabel } from './tags';
 import { isOneOf, isRecord } from './utils';
 
-const STORAGE_KEY = 'chessmistakes:data:v1';
+/** Guest (not signed-in) user data. */
+const USER_KEY = 'chessmistakes:data:v1';
+/** Cache of games fetched from Chess.com — device-local in both modes. */
+const GAMES_KEY = 'chessmistakes:games:v1';
 
-export const createEmptyData = (): AppData => ({
-  version: 1,
+/** User-owned data (everything except the public games cache). */
+export type UserState = Pick<AppData, 'username' | 'reviews' | 'skipped' | 'customTags'>;
+
+export const createEmptyUserState = (): UserState => ({
   username: '',
-  games: {},
   reviews: {},
   skipped: [],
   customTags: [],
 });
 
-// ---- Type guards (used for localStorage and JSON import) ----
+export const createEmptyData = (): AppData => ({ version: 1, games: {}, ...createEmptyUserState() });
+
+export const hasLocalUserData = (s: UserState): boolean =>
+  Object.keys(s.reviews).length > 0 || s.skipped.length > 0 || s.customTags.length > 0;
+
+// ---- Type guards (localStorage, JSON import, Firestore docs) ----
 
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -44,7 +54,7 @@ export function isGame(v: unknown): v is Game {
   );
 }
 
-function isMistake(v: unknown): v is Mistake {
+export function isMistake(v: unknown): v is Mistake {
   return (
     isRecord(v) && isStr(v.id) && isStr(v.tagId) && isOneOf(v.phase, GAME_PHASES) && isStr(v.note)
   );
@@ -63,13 +73,26 @@ function isReview(v: unknown): v is Review {
   );
 }
 
-function isTag(v: unknown): v is Tag {
-  return isRecord(v) && isStr(v.id) && isStr(v.label) && v.custom === true;
-}
+const isTag = (v: unknown): v is Tag => isRecord(v) && isStr(v.id) && isStr(v.label);
 
-/** Validates & sanitizes unknown JSON into AppData. Returns null if it is not our format. */
+/**
+ * Validates & sanitizes unknown JSON into AppData (null if not our format).
+ * Also migrates legacy random custom-tag ids to label-derived ids.
+ */
 export function parseAppData(raw: unknown): AppData | null {
   if (!isRecord(raw) || (!isRecord(raw.games) && !isRecord(raw.reviews))) return null;
+
+  const tagIdMap = new Map<string, string>();
+  const customTags: Tag[] = [];
+  if (Array.isArray(raw.customTags)) {
+    for (const t of raw.customTags) {
+      if (!isTag(t)) continue;
+      const tag = customTagFromLabel(t.label);
+      if (!tag.label) continue;
+      tagIdMap.set(t.id, tag.id);
+      if (!customTags.some((x) => x.id === tag.id)) customTags.push(tag);
+    }
+  }
 
   const games: Record<string, Game> = {};
   if (isRecord(raw.games)) {
@@ -78,7 +101,13 @@ export function parseAppData(raw: unknown): AppData | null {
 
   const reviews: Record<string, Review> = {};
   if (isRecord(raw.reviews)) {
-    for (const r of Object.values(raw.reviews)) if (isReview(r)) reviews[r.gameId] = r;
+    for (const r of Object.values(raw.reviews)) {
+      if (!isReview(r)) continue;
+      reviews[r.gameId] = {
+        ...r,
+        mistakes: r.mistakes.map((m) => ({ ...m, tagId: tagIdMap.get(m.tagId) ?? m.tagId })),
+      };
+    }
   }
 
   return {
@@ -87,28 +116,51 @@ export function parseAppData(raw: unknown): AppData | null {
     games,
     reviews,
     skipped: Array.isArray(raw.skipped) ? [...new Set(raw.skipped.filter(isStr))] : [],
-    customTags: Array.isArray(raw.customTags) ? raw.customTags.filter(isTag) : [],
+    customTags,
   };
 }
 
-export function loadData(): AppData {
+function readJson(key: string): unknown {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createEmptyData();
-    return parseAppData(JSON.parse(raw)) ?? createEmptyData();
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as unknown) : null;
   } catch {
-    return createEmptyData();
+    return null;
   }
 }
 
-export function saveData(data: AppData): boolean {
+function writeJson(key: string, value: unknown): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    return true;
+    localStorage.setItem(key, JSON.stringify(value));
   } catch (err) {
-    console.error('ChessMistakes: failed to persist data', err);
-    return false;
+    console.error(`ChessMistakes: failed to persist ${key}`, err);
   }
+}
+
+export function loadLocalUserState(): UserState {
+  const data = parseAppData(readJson(USER_KEY));
+  if (!data) return createEmptyUserState();
+  const { username, reviews, skipped, customTags } = data;
+  return { username, reviews, skipped, customTags };
+}
+
+export function saveLocalUserState(state: UserState): void {
+  writeJson(USER_KEY, { version: 1, games: {}, ...state });
+}
+
+export function loadGamesCache(): Record<string, Game> {
+  const raw = readJson(GAMES_KEY);
+  const games: Record<string, Game> = {};
+  if (isRecord(raw)) {
+    for (const g of Object.values(raw)) if (isGame(g)) games[g.id] = g;
+    return games;
+  }
+  // Legacy: games used to live inside the user data blob.
+  return parseAppData(readJson(USER_KEY))?.games ?? games;
+}
+
+export function saveGamesCache(games: Record<string, Game>): void {
+  writeJson(GAMES_KEY, games);
 }
 
 export function downloadBackup(data: AppData): void {

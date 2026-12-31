@@ -1,5 +1,6 @@
 import type { AppData, Game, GamePhase, GameResult, Mistake, Review, Tag, TimeClass } from '../types';
 import { createEmptyData } from './storage';
+import { customTagFromLabel } from './tags';
 
 export const DEMO_USERNAME = 'demo_player';
 
@@ -45,7 +46,7 @@ const NOTES = [
   '',
 ] as const;
 
-const CUSTOM_TAG: Tag = { id: 'custom-demo-passive', label: 'Пасивна гра', custom: true };
+const CUSTOM_TAG: Tag = customTagFromLabel('Пасивна гра');
 
 const TAG_WEIGHTS: ReadonlyArray<readonly [string, number]> = [
   ['missed-threat', 22],

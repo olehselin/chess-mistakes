@@ -6,9 +6,10 @@ import { RECENT_SAMPLE_SIZE } from '../types';
 interface Props {
   focus: FocusResult | null;
   onLoadDemo: () => void;
+  canLoadDemo: boolean;
 }
 
-export function FocusBanner({ focus, onLoadDemo }: Props) {
+export function FocusBanner({ focus, onLoadDemo, canLoadDemo }: Props) {
   if (!focus) {
     return (
       <section className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
@@ -26,6 +27,7 @@ export function FocusBanner({ focus, onLoadDemo }: Props) {
               </p>
             </div>
           </div>
+          {canLoadDemo && (
           <button
             type="button"
             onClick={onLoadDemo}
@@ -33,6 +35,7 @@ export function FocusBanner({ focus, onLoadDemo }: Props) {
           >
             <Sparkles className="size-4" /> Спробувати на прикладі
           </button>
+          )}
         </div>
       </section>
     );
