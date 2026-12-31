@@ -4,9 +4,9 @@ import { cx } from '../../lib/utils';
 import type { GameResult, PlayerColor, TimeClass } from '../../types';
 
 const RESULT_STYLES: Record<GameResult, string> = {
-  win: 'bg-emerald-500/10 text-emerald-400 ring-emerald-500/20',
-  loss: 'bg-rose-500/10 text-rose-400 ring-rose-500/20',
-  draw: 'bg-zinc-500/10 text-zinc-300 ring-zinc-500/20',
+  win: 'bg-emerald-500/10 text-emerald-700 ring-emerald-600/20 dark:text-emerald-400 dark:ring-emerald-500/20',
+  loss: 'bg-rose-500/10 text-rose-700 ring-rose-600/20 dark:text-rose-400 dark:ring-rose-500/20',
+  draw: 'bg-zinc-500/10 text-zinc-700 ring-zinc-500/20 dark:text-zinc-300 dark:ring-zinc-500/20',
 };
 
 export function ResultBadge({ result }: { result: GameResult }) {
@@ -24,7 +24,9 @@ export function ColorDot({ color, className }: { color: PlayerColor; className?:
       aria-label={COLOR_LABELS[color]}
       className={cx(
         'inline-block size-3 shrink-0 rounded-full ring-1',
-        color === 'white' ? 'bg-zinc-100 ring-zinc-300' : 'bg-zinc-900 ring-zinc-500',
+        color === 'white'
+          ? 'bg-white ring-zinc-400 dark:bg-zinc-100 dark:ring-zinc-300'
+          : 'bg-zinc-800 ring-zinc-700 dark:bg-zinc-900 dark:ring-zinc-500',
         className,
       )}
     />

@@ -85,9 +85,9 @@ export function GameList({ games, reviews, skipped, resolveTag, onReview, onSkip
   };
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4">
+    <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs transition-colors duration-200 dark:border-zinc-800 dark:bg-zinc-900/40 dark:shadow-none">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold tracking-tight">Партії</h2>
+        <h2 className="font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Партії</h2>
         <span className="text-xs text-zinc-500">{games.length} всього</span>
       </div>
 
@@ -121,7 +121,7 @@ export function GameList({ games, reviews, skipped, resolveTag, onReview, onSkip
               <button
                 type="button"
                 onClick={() => setLimit((l) => l + PAGE_SIZE)}
-                className="mt-3 w-full rounded-lg border border-zinc-800 py-2 text-sm text-zinc-400 transition-colors hover:bg-zinc-800/60 hover:text-zinc-200"
+                className="mt-3 w-full rounded-lg border border-zinc-200 py-2 text-sm text-zinc-600 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-200"
               >
                 Показати ще ({list.length - limit})
               </button>

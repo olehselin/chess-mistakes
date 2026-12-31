@@ -8,6 +8,7 @@ import { Toast } from './components/Toast';
 import { UsernameForm } from './components/UsernameForm';
 import { useAuth } from './hooks/useAuth';
 import { useGameSync } from './hooks/useGameSync';
+import { useTheme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 import { useUserData } from './hooks/useUserData';
 import { createDemoData } from './lib/demo';
@@ -17,6 +18,7 @@ import { downloadBackup, parseAppData } from './lib/storage';
 import type { Game, Mistake } from './types';
 
 export default function App() {
+  const { theme, toggleTheme } = useTheme();
   const { toast, showToast, dismiss } = useToast();
   const auth = useAuth();
   const { mode, syncStatus, data, cachedGames, allTags, resolveTag, actions } = useUserData(auth.state, showToast);
@@ -135,7 +137,9 @@ export default function App() {
         auth={auth.state}
         signingIn={auth.busy}
         syncStatus={syncStatus}
+        theme={theme}
         canLoadDemo={mode === 'local'}
+        onToggleTheme={toggleTheme}
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
         onExport={() => {

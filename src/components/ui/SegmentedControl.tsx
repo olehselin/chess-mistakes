@@ -30,7 +30,7 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cx(
-        'rounded-lg border border-zinc-800 bg-zinc-900/80 p-0.5',
+        'rounded-lg border border-zinc-200 bg-zinc-100/90 p-0.5 transition-colors duration-200 dark:border-zinc-800 dark:bg-zinc-900/80',
         fullWidth ? 'flex w-full' : 'inline-flex',
       )}
     >
@@ -44,10 +44,12 @@ export function SegmentedControl<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cx(
-              'flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-2 focus-visible:outline-emerald-500',
+              'flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-emerald-500',
               size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-sm',
               fullWidth && 'flex-1',
-              active ? 'bg-zinc-700/80 text-zinc-50 shadow-sm' : 'text-zinc-400 hover:text-zinc-200',
+              active
+                ? 'bg-white text-zinc-900 shadow-xs ring-1 ring-zinc-200/80 dark:bg-zinc-700/80 dark:text-zinc-50 dark:shadow-sm dark:ring-0'
+                : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200',
             )}
           >
             {o.icon}
@@ -56,7 +58,9 @@ export function SegmentedControl<T extends string>({
               <span
                 className={cx(
                   'rounded px-1 text-[11px] tabular-nums',
-                  active ? 'bg-zinc-900/60 text-zinc-300' : 'text-zinc-500',
+                  active
+                    ? 'bg-zinc-100 text-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-300'
+                    : 'text-zinc-500',
                 )}
               >
                 {o.count}
