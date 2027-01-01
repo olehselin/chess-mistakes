@@ -1,6 +1,7 @@
 import { Check, Plus, Trash2, X } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 import { PHASE_LABELS } from '../constants/labels';
+import { MAX_NOTE_LENGTH, MAX_TAG_LENGTH } from '../lib/tags';
 import { cx } from '../lib/utils';
 import { GAME_PHASES, type GamePhase, type Tag } from '../types';
 import { SegmentedControl, type SegmentOption } from './ui/SegmentedControl';
@@ -24,7 +25,6 @@ interface Props {
 }
 
 const PHASE_OPTIONS: SegmentOption<GamePhase>[] = GAME_PHASES.map((p) => ({ value: p, label: PHASE_LABELS[p] }));
-const MAX_TAG_LENGTH = 32;
 
 export function MistakeEditor({ index, draft, tags, usedTagIds, onChange, onRemove, onAddTag, onRemoveTag }: Props) {
   const [adding, setAdding] = useState(false);
@@ -70,13 +70,13 @@ export function MistakeEditor({ index, draft, tags, usedTagIds, onChange, onRemo
           const active = draft.tagId === tag.id;
           const removable = tag.custom && !usedTagIds.has(tag.id);
           return (
-            <span key={tag.id} className="group relative inline-flex">
+            <span key={tag.id} className="group relative inline-flex max-w-full">
               <button
                 type="button"
                 onClick={() => onChange({ tagId: tag.id })}
                 aria-pressed={active}
                 className={cx(
-                  'inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-emerald-500',
+                  'inline-flex max-w-full items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-left text-sm break-words transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-emerald-500',
                   active
                     ? 'border-emerald-500 bg-emerald-500/15 font-medium text-emerald-800 dark:border-emerald-500/70 dark:font-normal dark:text-emerald-200'
                     : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-zinc-100',
@@ -84,8 +84,8 @@ export function MistakeEditor({ index, draft, tags, usedTagIds, onChange, onRemo
                   removable && 'pr-7',
                 )}
               >
-                {active && <Check className="size-3.5" />}
-                {tag.label}
+                {active && <Check className="size-3.5 shrink-0" />}
+                <span className="min-w-0 break-words">{tag.label}</span>
               </button>
               {removable && (
                 <button
@@ -101,48 +101,53 @@ export function MistakeEditor({ index, draft, tags, usedTagIds, onChange, onRemo
           );
         })}
 
-        {adding ? (
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/60 bg-white py-0.5 pl-3 pr-1 dark:border-emerald-500/50 dark:bg-zinc-900">
-            <input
-              autoFocus
-              value={newTag}
-              maxLength={MAX_TAG_LENGTH}
-              onChange={(e) => setNewTag(e.target.value)}
-              onKeyDown={onTagKey}
-              placeholder="Свій тег…"
-              className="w-32 bg-transparent py-1 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-600"
-            />
-            <button
-              type="button"
-              onClick={submitTag}
-              disabled={newTag.trim() === ''}
-              className="grid size-7 place-items-center rounded-full text-emerald-600 hover:bg-emerald-500/15 disabled:opacity-40 dark:text-emerald-400"
-              title="Додати"
-            >
-              <Check className="size-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAdding(false);
-                setNewTag('');
-              }}
-              className="grid size-7 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-              title="Скасувати"
-            >
-              <X className="size-4" />
-            </button>
-          </span>
-        ) : (
+        {!adding && (
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="inline-flex items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 py-1.5 text-sm text-zinc-600 transition-colors duration-200 hover:border-zinc-400 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:border-zinc-700 dark:text-zinc-500 dark:hover:border-zinc-500 dark:hover:text-zinc-200"
+            className="inline-flex items-center gap-1 rounded-2xl border border-dashed border-zinc-300 px-3 py-1.5 text-sm text-zinc-600 transition-colors duration-200 hover:border-zinc-400 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:border-zinc-700 dark:text-zinc-500 dark:hover:border-zinc-500 dark:hover:text-zinc-200"
           >
             <Plus className="size-3.5" /> Свій тег
           </button>
         )}
       </div>
+
+      {adding && (
+        <div className="mt-2 flex items-center gap-1.5 rounded-xl border border-emerald-500/60 bg-white py-1 pl-3 pr-1.5 dark:border-emerald-500/50 dark:bg-zinc-900">
+          <input
+            autoFocus
+            value={newTag}
+            maxLength={MAX_TAG_LENGTH}
+            onChange={(e) => setNewTag(e.target.value)}
+            onKeyDown={onTagKey}
+            placeholder="Опиши власну причину помилки…"
+            className="min-w-0 flex-1 bg-transparent py-1 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-600"
+          />
+          <span className="shrink-0 text-[11px] tabular-nums text-zinc-400 dark:text-zinc-500">
+            {newTag.length}/{MAX_TAG_LENGTH}
+          </span>
+          <button
+            type="button"
+            onClick={submitTag}
+            disabled={newTag.trim() === ''}
+            className="grid size-7 shrink-0 place-items-center rounded-lg text-emerald-600 hover:bg-emerald-500/15 disabled:opacity-40 dark:text-emerald-400"
+            title="Додати (Enter)"
+          >
+            <Check className="size-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAdding(false);
+              setNewTag('');
+            }}
+            className="grid size-7 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            title="Скасувати (Esc)"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
 
       {/* Phase */}
       <p className="mb-2 mt-4 text-sm text-zinc-600 dark:text-zinc-400">Фаза гри</p>
@@ -154,17 +159,25 @@ export function MistakeEditor({ index, draft, tags, usedTagIds, onChange, onRemo
         fullWidth
       />
 
-      {/* Note */}
+      {/* Note / detailed description */}
       <label className="mt-4 block">
-        <span className="mb-2 block text-sm text-zinc-600 dark:text-zinc-400">
-          Нотатка <span className="text-zinc-400 dark:text-zinc-600">(необов’язково)</span>
+        <span className="mb-2 flex items-center justify-between gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <span>
+            Опис / нотатка <span className="text-zinc-400 dark:text-zinc-600">(необов’язково)</span>
+          </span>
+          {draft.note.length > 0 && (
+            <span className="text-xs tabular-nums text-zinc-400 dark:text-zinc-500">
+              {draft.note.length}/{MAX_NOTE_LENGTH}
+            </span>
+          )}
         </span>
-        <input
+        <textarea
+          rows={3}
           value={draft.note}
-          maxLength={160}
+          maxLength={MAX_NOTE_LENGTH}
           onChange={(e) => onChange({ note: e.target.value })}
-          placeholder="Напр.: 23…Nf4 — не помітив зв’язку по діагоналі"
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 transition-colors duration-200 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-600 dark:focus:border-emerald-500/60"
+          placeholder="Детальніше опиши позицію, хід або думки під час партії (напр.: 23…Nf4 — поспішив з розміном і пропустив зв’язку по діагоналі)…"
+          className="w-full resize-y rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 transition-colors duration-200 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-600 dark:focus:border-emerald-500/60"
         />
       </label>
     </div>

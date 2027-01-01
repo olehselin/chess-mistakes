@@ -3,7 +3,8 @@ import type { Tag } from '../types';
 
 export type TagResolver = (id: string) => Tag;
 
-export const MAX_TAG_LENGTH = 32;
+export const MAX_TAG_LENGTH = 120;
+export const MAX_NOTE_LENGTH = 1000;
 const CUSTOM_TAG_PREFIX = 'custom:';
 
 export const normalizeTagLabel = (label: string): string =>

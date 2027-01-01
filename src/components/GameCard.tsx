@@ -91,10 +91,10 @@ export function GameCard({ game, review, skipped, resolveTag, onReview, onSkip, 
             <span
               key={m.id}
               title={m.note || undefined}
-              className="inline-flex items-center gap-1 rounded-md bg-zinc-200/75 px-2 py-0.5 text-[11px] text-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300"
+              className="inline-block max-w-full rounded-md bg-zinc-200/75 px-2 py-0.5 text-[11px] break-words text-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300"
             >
               {resolveTag(m.tagId).label}
-              <span className="text-zinc-500">· {PHASE_LABELS[m.phase]}</span>
+              <span className="whitespace-nowrap text-zinc-500"> · {PHASE_LABELS[m.phase]}</span>
             </span>
           ))}
         </div>

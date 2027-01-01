@@ -60,7 +60,7 @@ export function FocusBanner({ focus, onLoadDemo, canLoadDemo }: Props) {
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400/90">
               Focus for today
             </p>
-            <h2 className="mt-1 text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-50">
+            <h2 className="mt-1 break-words text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-50">
               {focus.tag.label}
             </h2>
             <p className="mt-2 flex items-start gap-2 text-base text-zinc-700 sm:text-lg dark:text-zinc-200">

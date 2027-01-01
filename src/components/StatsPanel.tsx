@@ -145,10 +145,10 @@ export function StatsPanel({ reviews, resolveTag }: Props) {
                   {stats.rows.map((row, i) => (
                     <tr key={row.tag.id} className="transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/30">
                       <td className="px-3 py-3 align-top">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={cx(
-                              'font-medium',
+                              'font-medium break-words',
                               i === 0
                                 ? 'text-emerald-700 dark:text-emerald-300'
                                 : 'text-zinc-800 dark:text-zinc-200',
